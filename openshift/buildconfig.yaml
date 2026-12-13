@@ -1,6 +1,11 @@
-# In-cluster image build from a local folder (binary build):
+# In-cluster image build from a local folder (binary build), works with NO internet:
 #   oc apply -f openshift/buildconfig.yaml
 #   oc start-build itom-mcp --from-dir=. --follow
+#
+# OFFLINE=1: Python packages come from wheelhouse/ in the repo (no PyPI).
+# BASE_IMAGE: where the cluster gets the UBI 9 Python 3.12 image. On an offline cluster
+# registry.access.redhat.com is not reachable, so point it at a copy inside your network.
+# See OFFLINE.md, step 4, for how to find or create that copy.
 apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
@@ -17,6 +22,15 @@ spec:
     type: Docker
     dockerStrategy:
       dockerfilePath: Dockerfile
+      buildArgs:
+        - name: OFFLINE
+          value: "1"
+        - name: BASE_IMAGE
+          # CHANGE ME (OFFLINE.md step 4). Examples:
+          #   image-registry.openshift-image-registry.svc:5000/openshift/python:3.12-ubi9
+          #   image-registry.openshift-image-registry.svc:5000/<your-namespace>/python-312:latest
+          #   nexus.mycompany.local:5000/ubi9/python-312:latest
+          value: "image-registry.openshift-image-registry.svc:5000/openshift/python:3.12-ubi9"
   output:
     to:
       kind: ImageStreamTag

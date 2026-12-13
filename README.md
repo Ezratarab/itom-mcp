@@ -125,6 +125,8 @@ oc new-project itom-mcp
 
 ### 3. Build the image
 
+> **No internet on the cluster (on-prem / air-gapped)?** Follow [OFFLINE.md](OFFLINE.md) instead. All Python packages are already in `wheelhouse/`, and the build runs with no network.
+
 **Option A: build inside OpenShift** (no local Docker needed). Run from the repo folder:
 
 ```powershell
@@ -146,7 +148,7 @@ docker push <registry>/itom/itom-mcp:1.0.0
 ```
 
 Then set `image:` in `openshift/deployment.yaml` to that tag.
-For an air-gapped cluster, push the image to the internal mirror registry the same way.
+For an air-gapped cluster, push the image to the internal mirror registry the same way, or build inside the cluster with [OFFLINE.md](OFFLINE.md).
 
 ### 4. Create the secret (never commit it)
 
@@ -234,6 +236,8 @@ src/itom_mcp/
 tests/           136 tests: injection, prompt injection, PII, auth, redirects, redaction, HTTP abuse, approvals
 openshift/       BuildConfig, ConfigMap, Secret example, Deployment, Service/Route, NetworkPolicy+PDB
 requirements.lock  hash-pinned runtime deps used by the image
+wheelhouse/      every wheel from requirements.lock + hatchling, for offline builds (OFFLINE.md)
+scripts/         download_wheels.py / .sh: refresh wheelhouse/ on a machine with internet
 .github/         CI (tests, bandit, pip-audit, gitleaks, hidden-Unicode check) + Dependabot
 ```
 
